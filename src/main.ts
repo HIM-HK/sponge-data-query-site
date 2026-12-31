@@ -67,7 +67,7 @@ const modeInfo: Record<Mode, { title: string; description: string; label: string
   archives: { title: '查找投稿', description: '浏览用户投稿，可按关键词和播放量筛选', label: 'UP 主 UID', placeholder: '输入 B 站用户 UID', button: '查询投稿', kind: 'CREATOR ARCHIVES' },
   videoinfo: { title: '查找视频', description: '支持 BV 号或 AV 号', label: '视频 BV 号或 AV 号', placeholder: '例如 BV17x411w79F', button: '查询视频', kind: 'VIDEO DETAIL' },
   replies: { title: '查找评论', description: '输入视频 AV 号查看评论区', label: '视频 AV 号（oid）', placeholder: '输入视频 aid / oid', button: '查询评论', kind: 'VIDEO REPLIES' },
-  weather: { title: '查询天气', description: '输入城市名称，或留空按访问 IP 自动定位', label: '城市名称（可选）', placeholder: '留空自动定位，例如 北京 / Tokyo', button: '查询天气', kind: 'LIVE WEATHER' },
+  weather: { title: '查询天气', description: '输入城市名称查询实时天气；留空则按服务器出口 IP 定位', label: '城市名称（建议填写）', placeholder: '例如 北京 / Tokyo', button: '查询天气', kind: 'LIVE WEATHER' },
   movie: { title: '实时电影票房', description: '查看当日大盘数据与影片票房排行', label: '', placeholder: '', button: '获取实时票房', kind: 'BOX OFFICE' },
   translate: { title: '文本翻译', description: '自动识别源语言，支持 100 多种目标语言', label: '要翻译的文本', placeholder: '', button: '开始翻译', kind: 'TEXT TRANSLATE' },
 };
