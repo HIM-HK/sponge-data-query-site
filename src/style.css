@@ -170,6 +170,9 @@ h1 span { color: var(--cyan); }
 .movie-title { overflow-wrap: anywhere; margin: 0; color: #344449; font-size: 13px; font-weight: 700; line-height: 1.5; }
 .movie-release { flex: 0 0 auto; padding: 2px 5px; border-radius: 3px; color: #8a6b3e; background: #fbf3e3; font-size: 9px; }
 .movie-meta { margin: 6px 0 0; color: #9aa6a8; font-size: 10px; line-height: 1.6; }
+.movie-stats { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; }
+.movie-stat { display: inline-flex; align-items: baseline; gap: 5px; color: #5f7074; font-size: 10px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.movie-stat em { color: #9aa6a8; font-style: normal; font-size: 9px; }
 .movie-link { text-decoration: none; }
 
 .translate-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 20px 0 4px; }
