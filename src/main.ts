@@ -378,9 +378,13 @@ function showError(error: unknown): void {
   dataProfile.hidden = true;
   let text: string;
   if (error instanceof TypeError) {
-    text = window.location.protocol === 'file:'
-      ? '当前页面以本地文件方式直接打开，无法访问接口。请访问线上站点，或在项目目录运行 npm run dev 后访问。'
-      : '网络连接失败，请检查网络后重试；如使用了广告拦截或代理插件，请将本站加入白名单。';
+    if (window.location.protocol === 'file:') {
+      text = '当前页面以本地文件方式直接打开，无法访问接口。请访问线上站点，或在项目目录运行 npm run dev 后访问。';
+    } else if (['localhost', '127.0.0.1'].includes(window.location.hostname)) {
+      text = '本地开发服务未运行或已停止，无法访问接口。请重新运行 npm run dev 并刷新页面，或直接访问线上站点 https://sponge-data-query-site.netlify.app';
+    } else {
+      text = '网络连接失败，请检查网络后重试；如使用了广告拦截或代理插件，请将本站加入白名单。';
+    }
   } else {
     text = error instanceof Error ? error.message : '查询失败，请稍后重试';
   }
