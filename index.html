@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f7ef" />
+    <meta name="description" content="海绵数据查询站，聚合 B 站公开用户与内容数据。" />
+    <title>海绵数据查询站</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="海绵数据查询站首页">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+          <span>海绵<span class="brand-accent">数据站</span></span>
+        </a>
+        <div class="topbar-note"><span class="live-dot"></span>数据分区 <b>01</b></div>
+      </header>
+
+      <main class="workspace">
+        <aside class="data-sidebar" aria-label="数据分区导航">
+          <p class="sidebar-label">数据分区 <span>01</span></p>
+          <button class="partition active" type="button" aria-current="page">
+            <span class="partition-mark">哔</span>
+            <span class="partition-copy"><strong>B站</strong><small>用户 · 直播 · 视频</small></span>
+            <span class="partition-count">05</span>
+          </button>
+          <div class="sidebar-rule"></div>
+          <div class="future-partition"><span class="future-plus">+</span><span>新分区</span><small>后续开放</small></div>
+          <div class="sidebar-note"><span>海绵数据站</span><br />持续整理公开数据</div>
+        </aside>
+
+        <div class="workspace-content">
+          <section class="intro" aria-labelledby="page-title">
+            <div class="eyebrow"><span class="eyebrow-line"></span>SPONGE DATA DESK <span class="eyebrow-index">/ BILIBILI</span></div>
+            <h1 id="page-title">海绵的数据<br /><span>查询站</span></h1>
+            <p>从一个分区开始，查看 B 站创作者与内容的公开数据。</p>
+          </section>
+
+        <nav class="mode-tabs" aria-label="查询类型" role="tablist">
+          <button class="mode-tab active" type="button" role="tab" aria-selected="true" data-mode="userinfo">用户资料</button>
+          <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="liveroom">直播间</button>
+          <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="archives">投稿列表</button>
+          <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="videoinfo">视频详情</button>
+          <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="replies">评论区</button>
+        </nav>
+
+        <section class="lookup-panel" aria-label="查询 B 站公开信息">
+          <div class="lookup-heading">
+            <div class="lookup-icon" aria-hidden="true">⌕</div>
+            <div>
+              <h2 id="lookup-title">查找用户</h2>
+              <p id="lookup-description">支持 UID 与个人空间链接</p>
+            </div>
+          </div>
+          <form id="lookup-form" class="lookup-form">
+            <label id="query-label" class="sr-only" for="user-query">B站 UID 或空间链接</label>
+            <input id="user-query" name="query" type="text" autocomplete="off" placeholder="例如 2 或 space.bilibili.com/2" />
+            <div id="query-options" class="query-options"></div>
+            <button id="lookup-button" type="submit"><span class="button-label">查询资料</span><span class="button-arrow" aria-hidden="true">↗</span></button>
+          </form>
+          <div class="lookup-foot"><span>API</span> uapis.cn <span class="foot-separator">·</span> 无需登录</div>
+        </section>
+
+        <section id="recent-section" class="recent-section" aria-label="最近查询" hidden>
+          <div class="section-label">最近查询 <span>RECENT</span></div>
+          <div id="recent-list" class="recent-list"></div>
+        </section>
+
+        <section id="message" class="message" role="status" aria-live="polite" hidden></section>
+
+        <section id="profile" class="profile" aria-label="用户资料" hidden>
+          <div class="profile-topline"><span>USER PROFILE</span><span id="profile-id"></span></div>
+          <div class="profile-main">
+            <div class="avatar-wrap"><img id="avatar" alt="用户头像" /><span id="avatar-placeholder" class="avatar-placeholder">B</span></div>
+            <div class="identity">
+              <div class="name-row"><h2 id="username"></h2><span id="gender" class="gender"></span><span id="vip" class="vip" hidden>大会员</span></div>
+              <div class="level-row"><span class="level-tag">LV.<b id="level"></b></span><span id="birthday" class="birthday"></span></div>
+              <p id="signature" class="signature"></p>
+            </div>
+          </div>
+          <div class="metrics" aria-label="账号数据">
+            <div class="metric"><span>关注</span><strong id="following">-</strong></div>
+            <div class="metric"><span>粉丝</span><strong id="followers">-</strong></div>
+            <div class="metric"><span>视频投稿</span><strong id="archives">-</strong></div>
+            <div class="metric"><span>专栏文章</span><strong id="articles">-</strong></div>
+          </div>
+          <div class="profile-bottom"><span>资料来自 Bilibili 公开用户信息</span><span id="updated-at"></span></div>
+        </section>
+
+        <section id="data-profile" class="profile data-profile" aria-label="查询结果" hidden>
+          <div class="profile-topline"><span id="result-kind">BILIBILI DATA</span><span id="result-meta"></span></div>
+          <div id="result-body" class="result-body"></div>
+        </section>
+        </div>
+      </main>
+
+      <footer class="footer"><span>海绵数据查询站</span><span>公开数据 · 仅供参考</span></footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
