@@ -376,42 +376,47 @@ function setBusy(busy: boolean, mode: Mode, busyLabel = '正在查询'): void {
 function showError(error: unknown): void {
   profile.hidden = true;
   dataProfile.hidden = true;
-  const text = error instanceof TypeError
-    ? '无法连接接口，请检查网络后重试。'
-    : error instanceof Error ? error.message : '查询失败，请稍后重试';
+  let text: string;
+  if (error instanceof TypeError) {
+    text = window.location.protocol === 'file:'
+      ? '当前页面以本地文件方式直接打开，无法访问接口。请访问线上站点，或在项目目录运行 npm run dev 后访问。'
+      : '网络连接失败，请检查网络后重试；如使用了广告拦截或代理插件，请将本站加入白名单。';
+  } else {
+    text = error instanceof Error ? error.message : '查询失败，请稍后重试';
+  }
   showMessage(text, 'error');
 }
 
-function wait(ms: number): Promise<void> {
-  return new Promise((resolve) => { window.setTimeout(resolve, ms); });
-}
+const requestTimeout = 25000;
 
-async function fetchWithRetry(url: string, init?: RequestInit, attempts = 3): Promise<Response> {
+async function requestWithRetry(url: string, init?: RequestInit): Promise<Response> {
   let lastError: unknown;
-  for (let attempt = 0; attempt < attempts; attempt += 1) {
+  for (let attempt = 0; attempt < 2; attempt++) {
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 20000);
+    const timer = window.setTimeout(() => controller.abort(), requestTimeout);
     try {
       const response = await fetch(url, { ...init, signal: controller.signal });
-      if (response.status >= 500 && attempt < attempts - 1) {
-        lastError = new Error(`接口暂时不可用（${response.status}）`);
-        await wait(600 * (attempt + 1));
-        continue;
+      if (attempt === 0 && response.status >= 500 && response.status < 600) {
+        await response.text().catch(() => '');
+        lastError = new Error(`接口服务暂时不可用（${response.status}），请稍后重试`);
+      } else {
+        return response;
       }
-      return response;
-    } catch (error) {
-      lastError = error;
-      if (attempt < attempts - 1) await wait(600 * (attempt + 1));
+    } catch {
+      if (controller.signal.aborted) {
+        throw new Error('接口响应超时，请稍后重试');
+      }
+      lastError = new TypeError('network failure');
     } finally {
       window.clearTimeout(timer);
     }
+    await new Promise((resolve) => window.setTimeout(resolve, 500));
   }
-  const timedOut = lastError instanceof DOMException && lastError.name === 'AbortError';
-  throw new Error(timedOut ? '接口响应超时，请稍后重试。' : '无法连接接口，请检查网络后重试。');
+  throw lastError instanceof Error ? lastError : new Error('网络连接失败，请检查网络后重试');
 }
 
 async function fetchJson(url: string, init?: RequestInit): Promise<ApiData> {
-  const response = await fetchWithRetry(url, init);
+  const response = await requestWithRetry(url, init);
   const payload: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     const apiError = payload as { message?: string; error?: string } | null;
@@ -466,7 +471,16 @@ async function lookupBilibili(value: string, mode: BiliMode): Promise<void> {
   showMessage('正在读取公开资料…');
   try {
     if (!apiBaseUrl) throw new Error('线上 API 代理尚未配置。GitHub Pages 是静态托管，请改用 Netlify 同域部署，或为 VITE_API_BASE_URL 配置可用的代理地址。');
-    const payload = await fetchJson(`${apiBaseUrl}/${mode}?${query}`, { headers: { Accept: 'application/json' } });
+    const response = await requestWithRetry(`${apiBaseUrl}/${mode}?${query}`, { headers: { Accept: 'application/json' } });
+    const payload: unknown = await response.json().catch(() => null);
+    if (!response.ok) {
+      const apiError = payload as { message?: string; error?: string };
+      throw new Error(apiError.message || apiError.error || `接口请求失败（${response.status}）`);
+    }
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      const apiError = payload as { message?: string; error?: string };
+      throw new Error(apiError.message || apiError.error || '接口没有返回有效的用户资料');
+    }
     if (mode === 'userinfo') {
       const user = payload as BilibiliUser;
       if (typeof user.mid !== 'number' || typeof user.name !== 'string') throw new Error('接口没有返回有效的用户资料');
