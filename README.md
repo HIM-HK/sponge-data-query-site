@@ -13,17 +13,27 @@ npm run dev
 
 本地开发时，Vite 会将 `/api/bilibili/*` 转发到 uapis.cn。
 
-## 发布到 GitHub Pages
+## 部署到 Netlify（推荐）
 
-仓库包含 `.github/workflows/pages.yml`。推送到 `main` 或 `master` 后，GitHub Actions 会构建并发布 `dist/`。首次发布前，在仓库 **Settings → Pages → Build and deployment** 中将 Source 设为 **GitHub Actions**。
+仓库根目录的 `netlify.toml` 已配置好构建与代理：
 
-GitHub Pages 只托管静态文件，不提供 API 反向代理；uapis.cn 当前也没有允许浏览器跨域的响应头。仓库已包含固定转发到 uapis.cn 的 Cloudflare Worker。要部署它：
+- 构建命令 `npm run build`，发布目录 `dist`，Node.js 22。
+- `/api/bilibili/*` 以 `200` 状态重写到 `https://uapis.cn/api/v1/social/bilibili/:splat`，静态站点与接口代理同域，因此不需要额外处理跨域，也不需要单独的函数代码或环境变量。
 
-1. 在 Cloudflare 创建最小权限 API Token，授权当前账户的 Workers Scripts 编辑权限。
-2. 在仓库 **Settings → Secrets and variables → Actions** 添加 Secret `CLOUDFLARE_API_TOKEN`，并添加 Variable `CLOUDFLARE_ACCOUNT_ID`。
-3. 确认 Cloudflare 账户已启用 `workers.dev` 子域名，然后推送 `worker/` 或手动运行 **Deploy API Proxy Worker** workflow。
-4. 将 Worker URL 加上 `/api/bilibili`，设为仓库 Variable `VITE_API_BASE_URL`。例如 `https://sponge-data-query-api.<你的 workers.dev 子域名>.workers.dev/api/bilibili`。
+部署步骤：
 
-之后每次更新站点，Pages workflow 会读取该变量并自动构建发布。没有配置 Worker 地址时，静态页面仍可访问，但查询会提示缺少线上 API 代理。
+1. 在 [Netlify](https://app.netlify.com) 选择 **Add new site → Import an existing project**，连接 GitHub 仓库 `HIM-HK/sponge-data-query-site`。
+2. 构建设置会自动读取 `netlify.toml`，直接确认部署即可。
+3. 之后每次推送到 `main`，Netlify 会自动重新构建发布。
 
-没有配置代理时，静态页面仍可发布，但查询会提示缺少线上 API 代理。代理地址不要设置为 uapis.cn 本身，因为浏览器仍会受到 CORS 限制。
+如使用自定义域名或其他域名，只要仍由 Netlify 站点提供服务，代理同样可用。
+
+## GitHub Pages（仅静态镜像）
+
+仓库仍保留 `.github/workflows/pages.yml`，推送到 `main` 后会把纯静态页面发布到 GitHub Pages。由于 GitHub Pages 只托管静态文件、不提供 API 反向代理，而 uapis.cn 不允许浏览器跨域直接调用，GitHub Pages 版本只能浏览页面，查询功能会提示缺少线上 API 代理。
+
+如果需要在 GitHub Pages 上也能查询，可以在仓库 **Settings → Secrets and variables → Actions → Variables** 设置 `VITE_API_BASE_URL` 指向一个允许跨域的代理服务。代理地址不要设置为 uapis.cn 本身。
+
+## 其他平台
+
+本地开发时，Vite 会将 `/api/bilibili/*` 转发到 uapis.cn；`npm run preview` 同样带有该代理。任何支持同域反向代理或 Serverless Function 的静态托管平台都可以按同样思路部署，只需让 `/api/bilibili/*` 转发到 `https://uapis.cn/api/v1/social/bilibili/*`。

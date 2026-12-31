@@ -22,7 +22,10 @@ type Comment = { rpid?: number; like?: number; count?: number; ctime?: number; m
 type ApiData = Record<string, unknown>;
 
 const historyKey = 'biliscope.recent-users';
-const apiBaseUrl = import.meta.env.DEV ? '/api/bilibili' : (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+const isGitHubPages = window.location.hostname.endsWith('.github.io');
+const apiBaseUrl = import.meta.env.DEV
+  ? '/api/bilibili'
+  : (import.meta.env.VITE_API_BASE_URL || (isGitHubPages ? '' : '/api/bilibili')).replace(/\/+$/, '');
 const form = document.querySelector<HTMLFormElement>('#lookup-form')!;
 const input = document.querySelector<HTMLInputElement>('#user-query')!;
 const submitButton = document.querySelector<HTMLButtonElement>('#lookup-button')!;
@@ -350,7 +353,7 @@ async function lookup(value: string): Promise<void> {
   dataProfile.hidden = true;
   showMessage('正在读取公开资料…');
   try {
-    if (!apiBaseUrl) throw new Error('线上 API 代理尚未配置。GitHub Pages 是静态托管，请为 VITE_API_BASE_URL 配置允许跨域的代理服务。');
+    if (!apiBaseUrl) throw new Error('线上 API 代理尚未配置。GitHub Pages 是静态托管，请改用 Netlify 同域部署，或为 VITE_API_BASE_URL 配置可用的代理地址。');
     const response = await fetch(`${apiBaseUrl}/${activeMode}?${query}`, { headers: { Accept: 'application/json' } });
     const payload: unknown = await response.json().catch(() => null);
     if (!response.ok) {
