@@ -14,38 +14,57 @@
           <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
           <span>海绵<span class="brand-accent">数据站</span></span>
         </a>
-        <div class="topbar-note"><span class="live-dot"></span>数据分区 <b>01</b></div>
+        <div class="topbar-note"><span class="live-dot"></span>数据分区 <b>04</b></div>
       </header>
 
       <main class="workspace">
         <aside class="data-sidebar" aria-label="数据分区导航">
-          <p class="sidebar-label">数据分区 <span>01</span></p>
-          <button class="partition active" type="button" aria-current="page">
-            <span class="partition-mark">哔</span>
-            <span class="partition-copy"><strong>B站</strong><small>用户 · 直播 · 视频</small></span>
-            <span class="partition-count">05</span>
-          </button>
+          <p class="sidebar-label">数据分区 <span>04</span></p>
+          <nav class="partition-list" aria-label="数据分区">
+            <button class="partition active" type="button" data-partition="bilibili" aria-current="page">
+              <span class="partition-mark">哔</span>
+              <span class="partition-copy"><strong>B站</strong><small>用户 · 直播 · 视频</small></span>
+              <span class="partition-count">05</span>
+            </button>
+            <button class="partition" type="button" data-partition="weather">
+              <span class="partition-mark mark-weather">天</span>
+              <span class="partition-copy"><strong>天气</strong><small>实时天气 · 预警</small></span>
+              <span class="partition-count">01</span>
+            </button>
+            <button class="partition" type="button" data-partition="movie">
+              <span class="partition-mark mark-movie">影</span>
+              <span class="partition-copy"><strong>电影</strong><small>实时票房 · 排行</small></span>
+              <span class="partition-count">01</span>
+            </button>
+            <button class="partition" type="button" data-partition="translate">
+              <span class="partition-mark mark-translate">译</span>
+              <span class="partition-copy"><strong>翻译</strong><small>多语言文本互译</small></span>
+              <span class="partition-count">01</span>
+            </button>
+          </nav>
           <div class="sidebar-rule"></div>
-          <div class="future-partition"><span class="future-plus">+</span><span>新分区</span><small>后续开放</small></div>
           <div class="sidebar-note"><span>海绵数据站</span><br />持续整理公开数据</div>
         </aside>
 
         <div class="workspace-content">
           <section class="intro" aria-labelledby="page-title">
-            <div class="eyebrow"><span class="eyebrow-line"></span>SPONGE DATA DESK <span class="eyebrow-index">/ BILIBILI</span></div>
+            <div class="eyebrow"><span class="eyebrow-line"></span>SPONGE DATA DESK <span id="eyebrow-index" class="eyebrow-index">/ BILIBILI</span></div>
             <h1 id="page-title">海绵的数据<br /><span>查询站</span></h1>
-            <p>从一个分区开始，查看 B 站创作者与内容的公开数据。</p>
+            <p id="intro-copy">从一个分区开始，查看 B 站创作者与内容的公开数据。</p>
           </section>
 
         <nav class="mode-tabs" aria-label="查询类型" role="tablist">
-          <button class="mode-tab active" type="button" role="tab" aria-selected="true" data-mode="userinfo">用户资料</button>
-          <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="liveroom">直播间</button>
-          <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="archives">投稿列表</button>
-          <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="videoinfo">视频详情</button>
-          <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="replies">评论区</button>
+          <button class="mode-tab active" type="button" role="tab" aria-selected="true" data-mode="userinfo" data-partition="bilibili">用户资料</button>
+          <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="liveroom" data-partition="bilibili">直播间</button>
+          <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="archives" data-partition="bilibili">投稿列表</button>
+          <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="videoinfo" data-partition="bilibili">视频详情</button>
+          <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="replies" data-partition="bilibili">评论区</button>
+          <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="weather" data-partition="weather" hidden>实时天气</button>
+          <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="movie" data-partition="movie" hidden>实时票房</button>
+          <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="translate" data-partition="translate" hidden>文本翻译</button>
         </nav>
 
-        <section class="lookup-panel" aria-label="查询 B 站公开信息">
+        <section class="lookup-panel" aria-label="查询公开信息">
           <div class="lookup-heading">
             <div class="lookup-icon" aria-hidden="true">⌕</div>
             <div>
@@ -56,8 +75,9 @@
           <form id="lookup-form" class="lookup-form">
             <label id="query-label" class="sr-only" for="user-query">B站 UID 或空间链接</label>
             <input id="user-query" name="query" type="text" autocomplete="off" placeholder="例如 2 或 space.bilibili.com/2" />
-            <div id="query-options" class="query-options"></div>
+            <textarea id="translate-input" class="translate-input" rows="4" maxlength="3000" placeholder="输入要翻译的文本，最多 3000 字" hidden></textarea>
             <button id="lookup-button" type="submit"><span class="button-label">查询资料</span><span class="button-arrow" aria-hidden="true">↗</span></button>
+            <div id="query-options" class="query-options"></div>
           </form>
           <div class="lookup-foot"><span>API</span> uapis.cn <span class="foot-separator">·</span> 无需登录</div>
         </section>

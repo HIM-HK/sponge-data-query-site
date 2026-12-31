@@ -1,6 +1,11 @@
 # 海绵数据查询站
 
-当前开放 B 站分区，包含用户资料、直播间、投稿、视频详情和评论查询；其他数据分区可在此基础上扩展。
+当前开放 4 个数据分区：
+
+- **B 站**：用户资料、直播间、投稿列表、视频详情、评论区
+- **天气**：实时天气、温度、风力与气象预警（可按城市查询，也可留空按 IP 自动定位）
+- **电影**：实时电影票房大盘与影片票房排行
+- **翻译**：多语言文本翻译，自动识别源语言，支持 100 多种目标语言
 
 ## 本地运行
 
@@ -11,14 +16,17 @@ npm ci
 npm run dev
 ```
 
-本地开发时，Vite 会将 `/api/bilibili/*` 转发到 uapis.cn。
+本地开发时，Vite 会将 `/api/bilibili/*`、`/api/weather`、`/api/movie`、`/api/translate` 转发到 uapis.cn。
 
 ## 部署到 Netlify（推荐）
 
 仓库根目录的 `netlify.toml` 已配置好构建与代理：
 
 - 构建命令 `npm run build`，发布目录 `dist`，Node.js 22。
-- `/api/bilibili/*` 以 `200` 状态重写到 `https://uapis.cn/api/v1/social/bilibili/:splat`，静态站点与接口代理同域，因此不需要额外处理跨域，也不需要单独的函数代码或环境变量。
+- `/api/bilibili/*` 以 `200` 状态重写到 `https://uapis.cn/api/v1/social/bilibili/:splat`，静态站点与接口代理同域，因此不需要额外处理跨域，也不需要单独配置环境变量。
+- `/api/weather` 重写到 `https://uapis.cn/api/v1/misc/weather`。
+- `/api/movie` 重写到 `https://uapis.cn/api/v1/misc/movie-box-office`。
+- `/api/translate` 通过 `netlify/functions/translate.mjs` 转发 POST JSON 请求到 `https://uapis.cn/api/v1/translate/text`（因为翻译接口使用 POST，且 uapis.cn 不直接允许浏览器跨域调用）。
 
 部署步骤：
 
@@ -36,4 +44,4 @@ npm run dev
 
 ## 其他平台
 
-本地开发时，Vite 会将 `/api/bilibili/*` 转发到 uapis.cn；`npm run preview` 同样带有该代理。任何支持同域反向代理或 Serverless Function 的静态托管平台都可以按同样思路部署，只需让 `/api/bilibili/*` 转发到 `https://uapis.cn/api/v1/social/bilibili/*`。
+本地开发时，Vite 会将 `/api/bilibili/*`、`/api/weather`、`/api/movie`、`/api/translate` 转发到 uapis.cn；`npm run preview` 同样带有这些代理。任何支持同域反向代理或 Serverless Function 的静态托管平台都可以按同样思路部署，把相同路径转发到对应的 uapis.cn 接口即可。

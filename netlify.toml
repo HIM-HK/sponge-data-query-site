@@ -5,9 +5,31 @@
 [build.environment]
   NODE_VERSION = "22"
 
+[functions]
+  directory = "netlify/functions"
+
 # 静态站点与 uapis.cn 代理同域部署，避免浏览器跨域限制；查询参数会自动转发。
 [[redirects]]
   from = "/api/bilibili/*"
   to = "https://uapis.cn/api/v1/social/bilibili/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/weather"
+  to = "https://uapis.cn/api/v1/misc/weather"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/movie"
+  to = "https://uapis.cn/api/v1/misc/movie-box-office"
+  status = 200
+  force = true
+
+# 翻译接口需要 POST JSON，交给 Netlify Function 转发。
+[[redirects]]
+  from = "/api/translate"
+  to = "/.netlify/functions/translate"
   status = 200
   force = true
