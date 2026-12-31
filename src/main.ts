@@ -69,7 +69,7 @@ const modeInfo: Record<Mode, { title: string; description: string; label: string
   videoinfo: { title: '查找视频', description: '支持 BV 号或 AV 号', label: '视频 BV 号或 AV 号', placeholder: '例如 BV17x411w79F', button: '查询视频', kind: 'VIDEO DETAIL' },
   replies: { title: '查找评论', description: '输入视频 AV 号查看评论区', label: '视频 AV 号（oid）', placeholder: '输入视频 aid / oid', button: '查询评论', kind: 'VIDEO REPLIES' },
   weather: { title: '查询天气', description: '输入城市名称查询实时天气；留空则按服务器出口 IP 定位', label: '城市名称（建议填写）', placeholder: '例如 北京 / Tokyo', button: '查询天气', kind: 'LIVE WEATHER' },
-  movie: { title: '实时电影票房', description: '查看当日大盘数据与影片票房排行', label: '', placeholder: '', button: '获取实时票房', kind: 'BOX OFFICE' },
+  movie: { title: '实时电影票房', description: '查看当日大盘与排行，可按片名关键词筛选', label: '', placeholder: '', button: '获取实时票房', kind: 'BOX OFFICE' },
   translate: { title: '文本翻译', description: '自动识别源语言，支持 100 多种目标语言', label: '要翻译的文本', placeholder: '', button: '开始翻译', kind: 'TEXT TRANSLATE' },
 };
 
@@ -80,7 +80,7 @@ function renderOptions(mode: Mode): void {
     videoinfo: '<label class="option-field"><span>号码类型</span><select id="query-key"><option value="bvid">BV 号</option><option value="aid">AV 号</option></select></label>',
     replies: '<label class="option-field"><span>排序</span><select id="sort"><option value="time">最新</option><option value="hot">最热</option><option value="like">最多点赞</option><option value="reply">最多回复</option></select></label><label class="option-field compact"><span>页码</span><input id="pn" type="number" min="1" value="1" /></label><label class="option-field compact"><span>每页</span><input id="ps" type="number" min="1" max="20" value="20" /></label>',
     translate: '<label class="option-field"><span>目标语言</span><select id="to-lang"><option value="zh">中文（简体）</option><option value="zh-TW">中文（繁体）</option><option value="en">英语</option><option value="ja">日语</option><option value="ko">韩语</option><option value="fr">法语</option><option value="de">德语</option><option value="es">西班牙语</option><option value="ru">俄语</option><option value="pt">葡萄牙语</option><option value="it">意大利语</option><option value="ar">阿拉伯语</option><option value="th">泰语</option><option value="vi">越南语</option></select></label>',
-    movie: '<label class="option-field"><span>片名关键词</span><input id="movie-keyword" type="text" autocomplete="off" placeholder="可留空，例如 沙丘" /></label><label class="option-field"><span>上映状态</span><select id="movie-status"><option value="all">全部</option><option value="released">已上映</option><option value="preview">点映</option><option value="other">首日 / 其他</option></select></label><label class="option-field"><span>上映时长</span><select id="movie-days"><option value="all">不限</option><option value="first">上映首日</option><option value="week">7 天内</option><option value="month">30 天内</option><option value="long">30 天以上</option></select></label><label class="option-field"><span>排序方式</span><select id="movie-sort"><option value="rank">票房排行</option><option value="box_office">综合票房</option><option value="box_office_rate">票房占比</option><option value="show_count">排片场次</option><option value="show_count_rate">排片占比</option><option value="avg_seat_view">上座率</option><option value="avg_show_view">场均人次</option><option value="sum_box_office">累计综合票房</option></select></label><label class="option-field compact"><span>显示数量</span><select id="movie-limit"><option value="12">前 12 部</option><option value="20">前 20 部</option><option value="50">前 50 部</option><option value="0">全部</option></select></label>',
+    movie: '<label class="option-field"><span>片名关键词</span><input id="movie-keyword" type="text" autocomplete="off" placeholder="可留空，例如 沙丘" /></label>',
   };
   queryOptions.innerHTML = templates[mode] || '';
   queryOptions.hidden = !templates[mode];
@@ -533,83 +533,18 @@ async function lookupWeather(value: string): Promise<void> {
   }
 }
 
-type MovieFilters = {
-  keyword: string;
-  status: string;
-  days: string;
-  sort: string;
-  limit: number;
-};
-
-function parseMetric(value: unknown): number {
-  if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
-  if (typeof value !== 'string') return 0;
-  const text = value.replace(/[,%\s]/g, '');
-  const number = parseFloat(text);
-  if (!Number.isFinite(number)) return 0;
-  if (text.endsWith('亿')) return number * 10000;
-  return number;
-}
-
-function getMovieFilters(): MovieFilters {
-  const keyword = document.querySelector<HTMLInputElement>('#movie-keyword')?.value.trim().toLowerCase() || '';
-  const status = document.querySelector<HTMLSelectElement>('#movie-status')?.value || 'all';
-  const days = document.querySelector<HTMLSelectElement>('#movie-days')?.value || 'all';
-  const sort = document.querySelector<HTMLSelectElement>('#movie-sort')?.value || 'rank';
-  const limit = Number(document.querySelector<HTMLSelectElement>('#movie-limit')?.value ?? '12');
-  return { keyword, status, days, sort, limit };
-}
-
-function matchMovieDays(movie: ApiData, filter: string): boolean {
-  if (filter === 'all') return true;
-  const days = Number(movie.release_days);
-  const hasDays = typeof movie.release_days === 'number' && Number.isFinite(days);
-  if (filter === 'first') {
-    return (hasDays && days === 0) || (!hasDays && typeof movie.release_info === 'string' && movie.release_info.includes('首日'));
-  }
-  if (!hasDays) return false;
-  if (filter === 'week') return days >= 0 && days <= 7;
-  if (filter === 'month') return days >= 0 && days <= 30;
-  if (filter === 'long') return days > 30;
-  return true;
-}
-
-function filterMovies(movies: ApiData[], filters: MovieFilters): ApiData[] {
-  const filtered = movies.filter((movie) => {
-    const name = typeof movie.movie_name === 'string' ? movie.movie_name.toLowerCase() : '';
-    const info = typeof movie.release_info === 'string' ? movie.release_info.toLowerCase() : '';
-    if (filters.keyword && !name.includes(filters.keyword) && !info.includes(filters.keyword)) return false;
-    if (filters.status !== 'all') {
-      const status = typeof movie.release_status === 'string' ? movie.release_status : 'other';
-      if (filters.status === 'other' ? status === 'released' || status === 'preview' : status !== filters.status) return false;
-    }
-    return matchMovieDays(movie, filters.days);
-  });
-
-  const sorters: Record<string, (movie: ApiData) => number> = {
-    rank: (movie) => Number(movie.rank) || Number.MAX_SAFE_INTEGER,
-    box_office: (movie) => parseMetric(movie.box_office),
-    box_office_rate: (movie) => parseMetric(movie.box_office_rate),
-    show_count: (movie) => parseMetric(movie.show_count),
-    show_count_rate: (movie) => parseMetric(movie.show_count_rate),
-    avg_seat_view: (movie) => parseMetric(movie.avg_seat_view),
-    avg_show_view: (movie) => parseMetric(movie.avg_show_view),
-    sum_box_office: (movie) => parseMetric(movie.sum_box_office),
-  };
-  const sorter = sorters[filters.sort] || sorters.rank;
-  return [...filtered].sort((a, b) => {
-    if (filters.sort === 'rank') return sorter(a) - sorter(b);
-    return sorter(b) - sorter(a) || (Number(a.rank) || 0) - (Number(b.rank) || 0);
-  });
-}
-
 function renderMovie(data: ApiData): void {
   prepareResultPanel(modeInfo.movie.kind);
   const market = data.market && typeof data.market === 'object' ? data.market as ApiData : {};
   const movies = Array.isArray(data.list) ? data.list as ApiData[] : [];
-  const filters = getMovieFilters();
-  const filtered = filterMovies(movies, filters);
-  const shown = filters.limit > 0 ? filtered.slice(0, filters.limit) : filtered;
+  const keyword = (document.querySelector<HTMLInputElement>('#movie-keyword')?.value || '').trim().toLowerCase();
+  const shown = keyword
+    ? movies.filter((movie) => {
+        const name = typeof movie.movie_name === 'string' ? movie.movie_name.toLowerCase() : '';
+        const info = typeof movie.release_info === 'string' ? movie.release_info.toLowerCase() : '';
+        return name.includes(keyword) || info.includes(keyword);
+      })
+    : movies;
 
   const hero = node('div', 'data-hero movie-hero');
   const copy = node('div', 'hero-copy');
@@ -625,8 +560,10 @@ function renderMovie(data: ApiData): void {
   addMetric(metrics, '观影人次', market.view_count);
   resultBody.append(metrics);
 
-  const filteredNote = filtered.length === movies.length ? '' : `，筛选命中 ${filtered.length} 部`;
-  resultBody.append(node('div', 'list-heading', `影片票房排行 · 显示 ${shown.length} 部${filteredNote}`));
+  const heading = keyword
+    ? `影片票房排行 · 关键词“${(document.querySelector<HTMLInputElement>('#movie-keyword')?.value || '').trim()}”命中 ${shown.length} 部（共 ${movies.length} 部）`
+    : `影片票房排行 · 显示 ${shown.length} 部`;
+  resultBody.append(node('div', 'list-heading', heading));
   const list = node('div', 'movie-list');
   for (const movie of shown) {
     const item = node('article', 'movie-item');
@@ -785,9 +722,8 @@ function rerenderMovie(): void {
 }
 
 queryOptions.addEventListener('input', rerenderMovie);
-queryOptions.addEventListener('change', rerenderMovie);
 queryOptions.addEventListener('keydown', (event) => {
-  if (event.key === 'Enter' && (event.target as HTMLElement | null)?.id === 'movie-keyword') {
+  if (event.key === 'Enter' && (event.target as HTMLElement | null)?.id === 'movie-keyword' && movieData) {
     event.preventDefault();
     rerenderMovie();
   }
